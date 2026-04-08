@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Reading Tracker · BD time · decimal hours</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: #f5f7fb;
+            margin: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .app {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+            padding: 24px 28px;
+        }
+        h1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-weight: 500;
+            color: #1e293b;
+            border-bottom: 2px solid #e9eef4;
+            padding-bottom: 16px;
+        }
+        h1 i {
+            font-size: 28px;
+        }
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 28px;
+            align-items: center;
+        }
+        .btn {
+            background: white;
+            border: 1px solid #d0d9e8;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 15px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            color: #1e293b;
+        }
+        .btn-primary {
+            background: #1e3a5f;
+            border-color: #1e3a5f;
+            color: white;
+            box-shadow: 0 4px 8px rgba(30,58,95,0.15);
+        }
+        .btn-primary:hover {
+            background: #143048;
+        }
+        .btn-success {
+            background: #0f4c5c;
+            border-color: #0f4c5c;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #0a3845;
+        }
+        .btn-outline {
+            background: transparent;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 14px rgba(0,0,0,0.05);
+        }
+        .btn-danger {
+            color: #b91c1c;
+            border-color: #f1d7d7;
+        }
+        .btn-danger:hover {
+            background: #fee2e2;
+        }
+        .spacer {
+            flex: 1;
+        }
+        .summary-panel {
+            background: #f0f4fa;
+            border-radius: 20px;
+            padding: 16px 22px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px 30px;
+        }
+        .summary-title {
+            font-weight: 600;
+            color: #0b2a41;
+            letter-spacing: 0.3px;
+        }
+        .summary-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .badge {
+            background: white;
+            padding: 8px 20px;
+            border-radius: 36px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            font-weight: 500;
+        }
+        .badge span {
+            font-weight: 700;
+            color: #1e3a5f;
+            margin-left: 8px;
+            background: #eef2ff;
+            padding: 2px 10px;
+            border-radius: 30px;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            margin-bottom: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+            font-size: 14.5px;
+        }
+        th {
+            text-align: left;
+            padding: 16px 12px;
+            background: #fafcff;
+            color: #334155;
+            font-weight: 600;
+            border-bottom: 2px solid #dde3ed;
+            white-space: nowrap;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e9edf4;
+            vertical-align: middle;
+        }
+        td[contenteditable="true"] {
+            background-color: #fffdf7;
+            border-radius: 8px;
+            transition: background 0.1s;
+            cursor: text;
+        }
+        td[contenteditable="true"]:hover {
+            background-color: #fef9e6;
+        }
+        td[contenteditable="true"]:focus {
+            background-color: #fff3cd;
+            outline: 2px solid #b99b6b;
+            outline-offset: 2px;
+        }
+        .duration-cell {
+            font-family: 'JetBrains Mono', 'SF Mono', monospace;
+            font-weight: 500;
+        }
+        .action-cell {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 20px;
+            color: #5e6f8d;
+            transition: all 0.1s;
+        }
+        .icon-btn:hover {
+            background: #eef2f6;
+            color: #0b2a41;
+        }
+        .delete-btn:hover {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        .footer-note {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+            color: #64748b;
+            font-size: 13px;
+        }
+        .hint {
+            background: #f8fafc;
+            padding: 6px 14px;
+            border-radius: 40px;
+        }
+        .empty-row-msg {
+            text-align: center;
+            padding: 32px;
+            color: #64748b;
+            font-style: italic;
+        }
+        input, .editable-mimic {
+            font-family: inherit;
+        }
+        .bd-highlight {
+            color: #0b4f6c;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <h1>
+        <span>📖 BD Reading Log</span>
+        <span style="font-size: 14px; margin-left: auto; font-weight: normal; color: #3a6b92;">decimal hours · editable</span>
+    </h1>
+
+    <!-- Action bar: start / stop / add row / clear -->
+    <div class="action-bar">
+        <button class="btn btn-primary" id="startBtn">▶ START READING</button>
+        <button class="btn btn-success" id="stopBtn">⏹ STOP READING</button>
+        <button class="btn btn-outline" id="addRowBtn">➕ New row</button>
+        <div class="spacer"></div>
+        <button class="btn btn-outline" id="recalcBtn">🔄 Recalculate all</button>
+        <button class="btn btn-danger" id="clearAllBtn">🗑️ Clear all data</button>
+    </div>
+
+    <!-- Daily summary panel -->
+    <div class="summary-panel" id="summaryPanel">
+        <div class="summary-title">📅 Daily total (hours)</div>
+        <div class="summary-badges" id="summaryBadges">
+            <!-- dynamically filled -->
+        </div>
+        <div style="margin-left: auto; font-size: 14px; opacity: 0.8;" id="totalOverall"></div>
+    </div>
+
+    <!-- Log table -->
+    <div class="table-wrapper">
+        <table id="logTable">
+            <thead>
+                <tr>
+                    <th>Date (YYYY-MM-DD)</th>
+                    <th>Start time (HH:MM:SS)</th>
+                    <th>Stop time (HH:MM:SS)</th>
+                    <th>Duration (hours)</th>
+                    <th>Notes</th>
+                    <th style="width: 100px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- rows generated by js -->
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="footer-note">
+        <div class="hint">✏️ Click any cell to edit (except actions). Changes save automatically. Duration recalculates when start/stop change.</div>
+        <div class="hint">💾 Data saved in browser · BD time (Bangladesh Standard)</div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        // ---------- DATA MODEL ----------
+        let logs = [];            // array of { id, date, start, stop, duration, notes }
+        let nextId = 1000;
+
+        // ---------- HELPER: get current BD date & time (Asia/Dhaka) ----------
+        function getBDDateTime() {
+            const now = new Date();
+            // format as BD locale string, then parse to YYYY-MM-DD and HH:MM:SS
+            const optionsDate = { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' };
+            const optionsTime = { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            
+            const bdDateStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+            // en-CA gives YYYY-MM-DD
+            const bdTimeStr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now);
+            return { date: bdDateStr, time: bdTimeStr };
+        }
+
+        // ---------- CALCULATE DURATION (decimal hours) from date+time strings ----------
+        function computeDuration(dateStr, startTimeStr, stopTimeStr) {
+            if (!dateStr || !startTimeStr || !stopTimeStr) return null;
+            try {
+                // combine date and time (assume format HH:MM:SS or HH:MM)
+                const startISO = `${dateStr}T${startTimeStr.padEnd(8, ':00').substring(0,8)}`; // ensure HH:MM:SS
+                const stopISO = `${dateStr}T${stopTimeStr.padEnd(8, ':00').substring(0,8)}`;
+                const startDate = new Date(startISO);
+                const stopDate = new Date(stopISO);
+                
+                // handle overnight? If stop is earlier than start, assume next day
+                if (stopDate < startDate) {
+                    stopDate.setDate(stopDate.getDate() + 1);
+                }
+                const diffMs = stopDate - startDate;
+                if (isNaN(diffMs) || diffMs < 0) return null;
+                const hours = diffMs / (1000 * 60 * 60);
+                return Math.round(hours * 100) / 100; // two decimals
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // update duration for a log entry (mutates)
+        function updateLogDuration(log) {
+            if (log.start && log.stop && log.date) {
+                const dur = computeDuration(log.date, log.start, log.stop);
+                log.duration = (dur !== null && !isNaN(dur)) ? dur : null;
+            } else {
+                log.duration = null;
+            }
+        }
+
+        // ---------- PERSISTENCE (localStorage) ----------
+        const STORAGE_KEY = 'bd_reading_tracker_logs';
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+        }
+        function loadFromStorage() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    const parsed = JSON.parse(stored);
+                    if (Array.isArray(parsed)) {
+                        logs = parsed;
+                        // recalc nextId
+                        let maxId = 0;
+                        logs.forEach(l => { if (l.id > maxId) maxId = l.id; });
+                        nextId = maxId + 1;
+                    }
+                } catch (e) { console.warn("Failed to parse stored logs"); }
+            }
+            if (!logs.length) {
+                // add a sample entry (BD time)
+                const bdNow = getBDDateTime();
+                logs.push({
+                    id: nextId++,
+                    date: bdNow.date,
+                    start: '09:15:00',
+                    stop: '10:45:30',
+                    duration: null,
+                    notes: 'Sample — click to edit'
+                });
+                updateLogDuration(logs[0]);
+                saveToStorage();
+            }
+            // ensure durations are computed if missing (migration)
+            logs.forEach(l => { if (l.duration === undefined || l.duration === null) updateLogDuration(l); });
+        }
+
+        // ---------- RENDER TABLE & SUMMARY ----------
+        const tbody = document.getElementById('tableBody');
+        const summaryBadges = document.getElementById('summaryBadges');
+        const totalOverallSpan = document.getElementById('totalOverall');
+
+        function renderAll() {
+            renderTable();
+            renderSummary();
+            saveToStorage();
+        }
+
+        function renderTable() {
+            if (!logs.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty-row-msg">✨ No entries. Click “START READING” or “New row”.</td></tr>`;
+                return;
+            }
+            let html = '';
+            logs.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)); // chronological
+            logs.forEach(log => {
+                const durationDisplay = (log.duration !== null && !isNaN(log.duration)) ? log.duration.toFixed(2) : '—';
+                const startVal = log.start || '';
+                const stopVal = log.stop || '';
+                const notesVal = log.notes || '';
+                const dateVal = log.date || '';
+                
+                html += `<tr data-id="${log.id}">`;
+                html += `<td contenteditable="true" class="editable-date" data-field="date">${escapeHtml(dateVal)}</td>`;
+                html += `<td contenteditable="true" class="editable-time" data-field="start">${escapeHtml(startVal)}</td>`;
+                html += `<td contenteditable="true" class="editable-time" data-field="stop">${escapeHtml(stopVal)}</td>`;
+                html += `<td class="duration-cell">${durationDisplay}</td>`;
+                html += `<td contenteditable="true" data-field="notes">${escapeHtml(notesVal)}</td>`;
+                html += `<td class="action-cell">
+                    <button class="icon-btn delete-btn" data-action="delete" title="Delete row">🗑️</button>
+                </td>`;
+                html += `</tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // simple escape for inner content
+        function escapeHtml(text) {
+            if (!text) return text;
+            return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        // Render daily summary (group by date, sum durations)
+        function renderSummary() {
+            const dailyMap = new Map(); // date -> total hours
+            let overall = 0;
+            logs.forEach(log => {
+                if (log.date && log.duration !== null && !isNaN(log.duration)) {
+                    const dur = Number(log.duration);
+                    dailyMap.set(log.date, (dailyMap.get(log.date) || 0) + dur);
+                    overall += dur;
+                }
+            });
+            const sortedDates = Array.from(dailyMap.keys()).sort().reverse(); // recent first
+            
+            if (sortedDates.length === 0) {
+                summaryBadges.innerHTML = `<span style="color:#64748b;">No reading sessions yet</span>`;
+                totalOverallSpan.textContent = '';
+                return;
+            }
+            
+            let badgesHtml = '';
+            sortedDates.forEach(date => {
+                const total = dailyMap.get(date).toFixed(2);
+                badgesHtml += `<div class="badge">📆 ${date} <span>${total} h</span></div>`;
+            });
+            summaryBadges.innerHTML = badgesHtml;
+            totalOverallSpan.textContent = `📊 Total: ${overall.toFixed(2)} hours`;
+        }
+
+        // ---------- HANDLE EDITING (contenteditable) ----------
+        function handleCellBlur(e) {
+            const cell = e.target;
+            if (!cell.hasAttribute('contenteditable')) return;
+            const row = cell.closest('tr');
+            if (!row) return;
+            const id = Number(row.dataset.id);
+            const log = logs.find(l => l.id === id);
+            if (!log) return;
+            
+            const field = cell.dataset.field; // 'date', 'start', 'stop', 'notes'
+            let newValue = cell.textContent.trim();
+            
+            // basic validation for date/time fields
+            if (field === 'date') {
+                // try to enforce YYYY-MM-DD
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(newValue)) {
+                    // attempt to parse? keep as is, but we can warn
+                    if (newValue !== '') {
+                        // gentle correction? we just store as entered, but duration might fail.
+                    }
+                }
+                log.date = newValue;
+            } else if (field === 'start' || field === 'stop') {
+                // allow HH:MM:SS or HH:MM, we'll store as is
+                log[field] = newValue;
+            } else if (field === 'notes') {
+                log.notes = newValue;
+            }
+            
+            // recalc duration for this log
+            updateLogDuration(log);
+            
+            // re-render everything (ensures duration cell updates, summary updates)
+            renderAll();
+        }
+
+        // handle delete
+        function handleDelete(id) {
+            logs = logs.filter(l => l.id !== id);
+            renderAll();
+        }
+
+        // ---------- ACTIONS ----------
+        function startReading() {
+            const bd = getBDDateTime();
+            const newLog = {
+                id: nextId++,
+                date: bd.date,
+                start: bd.time,
+                stop: null,
+                duration: null,
+                notes: ''
+            };
+            logs.push(newLog);
+            renderAll();
+        }
+
+        function stopReading() {
+            // find last log with stop === null or empty
+            const activeLog = [...logs].reverse().find(l => !l.stop || l.stop.trim() === '');
+            if (!activeLog) {
+                alert('No active reading session found. Start a new one or add stop time manually.');
+                return;
+            }
+            const bd = getBDDateTime();
+            activeLog.stop = bd.time;
+            updateLogDuration(activeLog);
+            renderAll();
+        }
+
+        function addNewRow() {
+            const bd = getBDDateTime();
+            const newLog = {
+                id: nextId++,
+                date: bd.date,
+                start: '',
+                stop: '',
+                duration: null,
+                notes: ''
+            };
+            logs.push(newLog);
+            renderAll();
+        }
+
+        function recalcAllDurations() {
+            logs.forEach(log => updateLogDuration(log));
+            renderAll();
+        }
+
+        function clearAllData() {
+            if (confirm('Delete ALL reading logs? This cannot be undone.')) {
+                logs = [];
+                nextId = 1000;
+                renderAll();
+                saveToStorage();
+                // optional: add a fresh sample?
+            }
+        }
+
+        // ---------- EVENT DELEGATION ----------
+        tbody.addEventListener('blur', handleCellBlur, true); // capture phase to catch contenteditable blur
+        
+        tbody.addEventListener('click', (e) => {
+            const target = e.target.closest('button');
+            if (!target) return;
+            const action = target.dataset.action;
+            const row = target.closest('tr');
+            if (!row) return;
+            const id = Number(row.dataset.id);
+            
+            if (action === 'delete') {
+                if (confirm('Remove this entry?')) {
+                    handleDelete(id);
+                }
+            }
+        });
+
+        // Buttons
+        document.getElementById('startBtn').addEventListener('click', startReading);
+        document.getElementById('stopBtn').addEventListener('click', stopReading);
+        document.getElementById('addRowBtn').addEventListener('click', addNewRow);
+        document.getElementById('recalcBtn').addEventListener('click', recalcAllDurations);
+        document.getElementById('clearAllBtn').addEventListener('click', clearAllData);
+
+        // Also handle Enter key in editable to prevent newlines and just blur
+        tbody.addEventListener('keydown', (e) => {
+            if (e.target.hasAttribute('contenteditable') && e.key === 'Enter') {
+                e.preventDefault();
+                e.target.blur();
+            }
+        });
+
+        // ---------- INIT ----------
+        loadFromStorage();
+        renderAll();
+
+        // extra: when editing start/stop, ensure we trigger recalc; blur already does.
+        // For better UX, we also listen to input? not necessary.
+        // On page unload no need, saves on each render.
+
+        // Expose for debugging
+        window.debugLogs = () => logs;
+    })();
+</script>
+</body>
+</html>
